@@ -8,6 +8,7 @@ namespace TriboRev.Infrastructure.Senders;
 public sealed class ProviderAwareSmsSender(
     IOptions<MessagingProviderOptions> options,
     FakeSmsSender fakeSender,
+    TwilioSmsSender twilioSender,
     VonageSmsSender vonageSender)
     : ISmsSender
 {
@@ -15,9 +16,17 @@ public sealed class ProviderAwareSmsSender(
     {
         var provider = ResolveProvider(options.Value.SmsProvider, options.Value.Provider);
 
-        return provider.Equals("Vonage", StringComparison.OrdinalIgnoreCase)
-            ? vonageSender.SendAsync(message, cancellationToken)
-            : fakeSender.SendAsync(message, cancellationToken);
+        if (provider.Equals("Twilio", StringComparison.OrdinalIgnoreCase))
+        {
+            return twilioSender.SendAsync(message, cancellationToken);
+        }
+
+        if (provider.Equals("Vonage", StringComparison.OrdinalIgnoreCase))
+        {
+            return vonageSender.SendAsync(message, cancellationToken);
+        }
+
+        return fakeSender.SendAsync(message, cancellationToken);
     }
 
     private static string ResolveProvider(string channelProvider, string fallbackProvider)

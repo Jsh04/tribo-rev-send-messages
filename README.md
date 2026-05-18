@@ -12,15 +12,16 @@ src/
       MessageDispatcher.cs
     Options/
       MessagingProviderOptions.cs
+      TwilioOptions.cs
       VonageOptions.cs
-      EvolutionApiOptions.cs
     Senders/
       FakeSmsSender.cs
       FakeWhatsAppSender.cs
       ProviderAwareSmsSender.cs
       ProviderAwareWhatsAppSender.cs
+      TwilioSmsSender.cs
       VonageSmsSender.cs
-      EvolutionWhatsAppSender.cs
+      VonageWhatsAppSender.cs
   TriboRev.Worker/
     AlertDispatchWorker.cs
     Program.cs
@@ -35,7 +36,7 @@ src/
 3. `MessageDispatcher` envia por canal (`SMS`/`WhatsApp`) usando `ISmsSender` e `IWhatsAppSender`.
 4. Infrastructure escolhe provider por canal (`SmsProvider` e `WhatsAppProvider`) com fallback em `Provider`.
 5. Falhas por destinatario/canal sao registradas sem interromper o lote.
-6. Quando configurado, SMS usa Vonage e WhatsApp usa Evolution API local.
+6. Quando configurado, SMS usa Twilio e WhatsApp usa Vonage.
 
 ## Configuracao de segredos
 
@@ -44,27 +45,31 @@ Nunca deixe credenciais no repositorio.
 Exemplo com User Secrets (projeto Worker):
 
 ```powershell
-dotnet user-secrets set "Messaging:SmsProvider" "Vonage" --project src/TriboRev.Worker
-dotnet user-secrets set "Messaging:WhatsAppProvider" "Evolution" --project src/TriboRev.Worker
+dotnet user-secrets set "Messaging:SmsProvider" "Twilio" --project src/TriboRev.Worker
+dotnet user-secrets set "Messaging:WhatsAppProvider" "Vonage" --project src/TriboRev.Worker
+dotnet user-secrets set "Messaging:Twilio:AccountSid" "<seu-account-sid>" --project src/TriboRev.Worker
+dotnet user-secrets set "Messaging:Twilio:AuthToken" "<seu-auth-token>" --project src/TriboRev.Worker
+dotnet user-secrets set "Messaging:Twilio:SmsFrom" "+15551234567" --project src/TriboRev.Worker
+dotnet user-secrets set "Messaging:Vonage:BaseUrl" "https://rest.nexmo.com" --project src/TriboRev.Worker
+dotnet user-secrets set "Messaging:Vonage:WhatsAppBaseUrl" "https://messages-sandbox.nexmo.com" --project src/TriboRev.Worker
 dotnet user-secrets set "Messaging:Vonage:ApiKey" "<seu-api-key>" --project src/TriboRev.Worker
 dotnet user-secrets set "Messaging:Vonage:ApiSecret" "<seu-api-secret>" --project src/TriboRev.Worker
-dotnet user-secrets set "Messaging:Vonage:SmsFrom" "TriboREV" --project src/TriboRev.Worker
-dotnet user-secrets set "Messaging:EvolutionApi:BaseUrl" "http://localhost:8080" --project src/TriboRev.Worker
-dotnet user-secrets set "Messaging:EvolutionApi:ApiKey" "<seu-api-key-local>" --project src/TriboRev.Worker
-dotnet user-secrets set "Messaging:EvolutionApi:Instance" "<nome-da-instancia>" --project src/TriboRev.Worker
+dotnet user-secrets set "Messaging:Vonage:WhatsAppFrom" "14157386102" --project src/TriboRev.Worker
 ```
 
 Exemplo com variaveis de ambiente:
 
 ```powershell
-$env:Messaging__SmsProvider="Vonage"
-$env:Messaging__WhatsAppProvider="Evolution"
+$env:Messaging__SmsProvider="Twilio"
+$env:Messaging__WhatsAppProvider="Vonage"
+$env:Messaging__Twilio__AccountSid="<seu-account-sid>"
+$env:Messaging__Twilio__AuthToken="<seu-auth-token>"
+$env:Messaging__Twilio__SmsFrom="+15551234567"
+$env:Messaging__Vonage__BaseUrl="https://rest.nexmo.com"
+$env:Messaging__Vonage__WhatsAppBaseUrl="https://messages-sandbox.nexmo.com"
 $env:Messaging__Vonage__ApiKey="<seu-api-key>"
 $env:Messaging__Vonage__ApiSecret="<seu-api-secret>"
-$env:Messaging__Vonage__SmsFrom="TriboREV"
-$env:Messaging__EvolutionApi__BaseUrl="http://localhost:8080"
-$env:Messaging__EvolutionApi__ApiKey="<seu-api-key-local>"
-$env:Messaging__EvolutionApi__Instance="<nome-da-instancia>"
+$env:Messaging__Vonage__WhatsAppFrom="14157386102"
 ```
 
 ## Execucao

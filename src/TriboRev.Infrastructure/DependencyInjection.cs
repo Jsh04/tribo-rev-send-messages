@@ -18,8 +18,9 @@ public static class DependencyInjection
 
         services.AddTransient<FakeSmsSender>();
         services.AddTransient<FakeWhatsAppSender>();
+        services.AddTransient<TwilioSmsSender>();
         services.AddHttpClient<VonageSmsSender>();
-        services.AddHttpClient<EvolutionWhatsAppSender>();
+        services.AddHttpClient<VonageWhatsAppSender>();
         services.AddTransient<ISmsSender, ProviderAwareSmsSender>();
         services.AddTransient<IWhatsAppSender, ProviderAwareWhatsAppSender>();
         services.AddTransient<IMessageDispatcher, MessageDispatcher>();

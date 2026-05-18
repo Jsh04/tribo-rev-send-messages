@@ -8,15 +8,15 @@ namespace TriboRev.Infrastructure.Senders;
 public sealed class ProviderAwareWhatsAppSender(
     IOptions<MessagingProviderOptions> options,
     FakeWhatsAppSender fakeSender,
-    EvolutionWhatsAppSender evolutionSender)
+    VonageWhatsAppSender vonageSender)
     : IWhatsAppSender
 {
     public Task SendAsync(WhatsAppMessage message, CancellationToken cancellationToken)
     {
         var provider = ResolveProvider(options.Value.WhatsAppProvider, options.Value.Provider);
 
-        return provider.Equals("Evolution", StringComparison.OrdinalIgnoreCase)
-            ? evolutionSender.SendAsync(message, cancellationToken)
+        return provider.Equals("Vonage", StringComparison.OrdinalIgnoreCase)
+            ? vonageSender.SendAsync(message, cancellationToken)
             : fakeSender.SendAsync(message, cancellationToken);
     }
 
