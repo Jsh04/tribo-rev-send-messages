@@ -1,0 +1,12 @@
+bin/
+obj/
+
+*.log
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+.vs/
+.idea/
+*.DotSettings.user
